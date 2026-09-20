@@ -1,0 +1,21 @@
+- Como a IA vai diferenciar grãos perdidos de resíduos da planta?
+* A metodologia de coleta precisa ser padronizada.
+* Dependendo do ponto fotografado, o resultado pode variar bastante.
+* Seria interessante validar a contagem da IA comparando com uma contagem manual.
+* É possível tirar várias fotos de pontos diferentes e calcular uma média?
+* A plataforma poderia mostrar não apenas a quantidade de grãos, mas também o peso estimado da perda.
+* Seria interessante transformar a perda em valor financeiro para facilitar a compreensão do produtor.
+* Dá para usar a plataforma para comparar diferentes talhões?
+* Poderia ser utilizada para comparar regulagens de colheitadeiras e identificar quais apresentam maior perda?
+* Seria interessante criar um histórico para acompanhar a evolução das perdas.
+* O produtor muitas vezes sabe que existe desperdício, mas não consegue visualizar quanto isso representa financeiramente.
+* A plataforma poderia transformar a informação técnica em algo mais simples para o agricultor entender.
+* Quanto mais simples for o processo — tirar a foto, informar a área e receber o resultado — maior a facilidade de utilização.
+
+Considerações 
+
+* O foco não deve ser apenas “uma IA que conta grãos”, mas uma ferramenta para medir e reduzir perdas agrícolas.
+* A metodologia agronômica por trás da tecnologia precisa ser muito bem fundamentada.
+* É importante realizar testes em áreas reais antes de comercializar.
+* Comparar os resultados da IA com métodos tradicionais de medição para verificar a precisão.
+* A plataforma pode evoluir futuramente de uma ferramenta de medição para uma ferramenta de apoio à tomada de decisão.
