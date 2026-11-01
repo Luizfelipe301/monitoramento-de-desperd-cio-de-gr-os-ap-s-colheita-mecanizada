@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+/models/*
+!/models/.gitkeep
+/datasets/soja/images/**
+!/datasets/soja/images/**/
+!/datasets/soja/images/**/.gitkeep
+/datasets/soja/labels/**
+!/datasets/soja/labels/**/
+!/datasets/soja/labels/**/.gitkeep

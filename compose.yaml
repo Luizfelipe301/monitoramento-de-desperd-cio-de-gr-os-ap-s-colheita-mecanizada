@@ -1,0 +1,63 @@
+services: # Define the complete local application stack.
+  database: # Runs the relational database and spatial extension.
+    image: postgis/postgis:16-3.4 # Provides PostgreSQL 16 with PostGIS 3.4.
+    restart: unless-stopped # Restarts the database after unexpected interruptions.
+    environment: # Configures the database created by the official image.
+      POSTGRES_DB: ${POSTGRES_DB:-moqpa} # Creates the application's default database.
+      POSTGRES_USER: ${POSTGRES_USER:-moqpa} # Creates the application's database user.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-moqpa-dev-only} # Supplies a development-only default password.
+    ports: # Exposes PostgreSQL on the local machine for optional database tools.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432" # Restricts database access to this machine.
+    volumes: # Preserves database files across container replacements.
+      - moqpa_postgres_data:/var/lib/postgresql/data # Stores the persistent PostgreSQL data directory.
+    healthcheck: # Waits until PostgreSQL accepts application connections.
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-moqpa} -d ${POSTGRES_DB:-moqpa}"] # Checks database readiness with the PostgreSQL utility.
+      interval: 5s # Repeats readiness checks during startup.
+      timeout: 5s # Limits how long one readiness check may take.
+      retries: 10 # Allows the database time to initialize.
+  api: # Runs the FastAPI application in its own container.
+    build: # Creates the application image from the repository Dockerfile.
+      context: . # Uses the repository root as the Docker build context.
+      dockerfile: Dockerfile # Selects the root Dockerfile for this service.
+    restart: unless-stopped # Restarts the API after unexpected interruptions.
+    environment: # Passes configurable application settings into the container.
+      APP_NAME: ${APP_NAME:-MOQPA API} # Sets the API title shown in OpenAPI.
+      API_PREFIX: ${API_PREFIX:-/api/v1} # Sets the versioned API route prefix.
+      APP_ENV: ${APP_ENV:-development} # Prevents development defaults from being accepted in production mode.
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-development-only-change-this-secret-key-before-deploying} # Signs access tokens using the configured secret.
+      JWT_ACCESS_TOKEN_EXPIRE_MINUTES: ${JWT_ACCESS_TOKEN_EXPIRE_MINUTES:-60} # Controls access-token lifetime.
+      DATABASE_URL: ${DATABASE_URL:-} # Allows an explicit URL override while supporting arbitrary passwords through separate fields.
+      POSTGRES_HOST: database # Uses the internal Compose service name for database connections.
+      POSTGRES_INTERNAL_PORT: 5432 # Uses the PostgreSQL container port regardless of the published host port.
+      POSTGRES_DB: ${POSTGRES_DB:-moqpa} # Selects the database initialized by the PostgreSQL service.
+      POSTGRES_USER: ${POSTGRES_USER:-moqpa} # Selects the PostgreSQL login shared with the database service.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-moqpa-dev-only} # Selects the PostgreSQL credential without URL concatenation.
+      REQUIREMENTS_FILE: ${REQUIREMENTS_FILE:-Requisitos.md} # Selects the root requirements document.
+      ROADMAP_FILE: ${ROADMAP_FILE:-ROADMAP.md} # Selects the root roadmap document.
+      YOLO_MODEL_PATH: ${YOLO_MODEL_PATH:-models/detector-graos.pt} # Selects externally supplied trained weights.
+      YOLO_CONFIDENCE: ${YOLO_CONFIDENCE:-0.25} # Sets the minimum confidence for returned detections.
+    ports: # Publishes the web API on the local machine.
+      - "127.0.0.1:${API_PORT:-8000}:8000" # Keeps the development API bound to localhost.
+    volumes: # Mounts code and live documents for convenient development.
+      - ./app:/app/app # Reloads Python application code from the working tree.
+      - ./migrations:/app/migrations:ro # Makes versioned schema changes visible in development containers.
+      - ./alembic.ini:/app/alembic.ini:ro # Keeps migration settings aligned with the repository.
+      - ./Requisitos.md:/app/Requisitos.md:ro # Reads the current requirements file without copying it into the image.
+      - ./ROADMAP.md:/app/ROADMAP.md:ro # Reads the current roadmap file without copying it into the image.
+      - ./models:/app/models:ro # Exposes local model weights read-only to the inference service.
+    depends_on: # Starts the API only after its database dependency is ready.
+      database: # Identifies the required PostgreSQL service.
+        condition: service_healthy # Waits for the database readiness check to pass.
+    command: # Initializes development tables and runs the auto-reloading HTTP server.
+      - sh # Starts a shell so database initialization and server startup run in sequence.
+      - -c # Interprets the following command string inside the container.
+      - alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload # Applies versioned tenant schema before replacing the shell with Uvicorn.
+    healthcheck: # Verifies that the API responds over its internal HTTP port.
+      test: ["CMD", "python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:8000' + os.getenv('API_PREFIX', '/api/v1') + '/health', timeout=3)"] # Requests the configured API health endpoint using Python's standard library.
+      interval: 10s # Rechecks the API while the stack is running.
+      timeout: 5s # Limits the duration of each API health request.
+      retries: 5 # Allows the server to finish starting before reporting failure.
+      start_period: 15s # Gives database initialization and server startup extra time.
+
+volumes: # Declares persistent volumes managed by Docker Compose.
+  moqpa_postgres_data: # Keeps spatial records when containers are recreated.
