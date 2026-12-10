@@ -1,0 +1,71 @@
+{
+  "model": "SmallSoybeanUNet",
+  "checkpoint": "soybean_unet_4class.pt",
+  "original_classes": [
+    "fundo",
+    "grao_quebrado",
+    "grao_intacto",
+    "impureza"
+  ],
+  "binary_grain_classes": [
+    "grao_quebrado",
+    "grao_intacto"
+  ],
+  "decision_rule": "sum(softmax(grain class logits)) >= 0.5",
+  "split": {
+    "seed": 42,
+    "train_images": 560,
+    "validation_images": 120,
+    "test_images": 120,
+    "train_source_families": 28,
+    "validation_source_families": 6,
+    "test_source_families": 6,
+    "test_source_ids": [
+      "0002",
+      "0008",
+      "0009",
+      "0015",
+      "0016",
+      "0018"
+    ]
+  },
+  "pixel_metrics_resolution": [
+    320,
+    256
+  ],
+  "test_pixel_metrics": {
+    "accuracy": 0.9523970540364584,
+    "grain_precision": 0.9672808582715615,
+    "grain_recall": 0.9703602110062842,
+    "grain_iou": 0.9395219953207852
+  },
+  "cpu_test_loop": {
+    "images": 120,
+    "batch_size": 8,
+    "total_seconds": 13.607515699928626,
+    "mean_seconds_per_image": 0.11339596416607188
+  },
+  "cpu_service_benchmark": {
+    "images": 6,
+    "source_families": [
+      "0002",
+      "0008",
+      "0009",
+      "0015",
+      "0016",
+      "0018"
+    ],
+    "image_resolution": [
+      1280,
+      1024
+    ],
+    "mean_seconds_including_model_load": 1.05,
+    "mean_seconds_after_first_call": 1.002,
+    "scope": "Função de serviço completa, sem transporte HTTP ou serialização da resposta."
+  },
+  "limitations": [
+    "O teste contém variantes de 6 famílias reservadas de uma única plataforma de captura.",
+    "O dataset não contém fotos independentes de campo, fundos brancos variados ou condições agronômicas reais.",
+    "Os resultados são métricas de pixels, não precisão de contagem individual nem validação agronômica."
+  ]
+}

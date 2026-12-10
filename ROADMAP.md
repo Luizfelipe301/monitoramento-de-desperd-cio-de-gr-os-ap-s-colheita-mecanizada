@@ -25,6 +25,7 @@ igualmente e as fases também exibem seu próprio percentual.
 - [ ] Medir precisão, revocação e erro de contagem contra validação manual.
 - [ ] Implementar cálculos agronômicos de perdas com unidades e parâmetros explícitos.
 - [ ] Validar estimativas de peso e valor financeiro com orientação agronômica.
+- [x] Implementar classificador k-NN supervisionado por amostras na imagem.
 - [x] Integrar uma rota de inferência YOLO à API sem bloquear o event loop.
 
 ## Fase 4 — Plataforma e dados espaciais
@@ -43,7 +44,7 @@ igualmente e as fases também exibem seu próprio percentual.
 - [ ] Implementar análises de imagem, resultados e histórico por talhão.
 - [ ] Permitir envio de fotografias e devolver resultados e métricas de confiança.
 - [ ] Calcular perdas em kg/ha, sacas/ha e reais com parâmetros configuráveis.
-- [ ] Criar uma interface móvel para câmera, captura, revisão e envio de imagens.
+- [x] Criar uma interface móvel para câmera, captura, revisão e envio de imagens.
 - [ ] Criar relatórios para comparar talhões e acompanhar a evolução das perdas.
 - [ ] Versionar alterações do banco com migrações para ambientes de produção.
 - [ ] Validar rotas, regras de domínio e persistência com testes automatizados.

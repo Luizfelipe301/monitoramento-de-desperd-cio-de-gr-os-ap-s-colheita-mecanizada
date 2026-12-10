@@ -4,9 +4,15 @@ __pycache__/
 .env
 /models/*
 !/models/.gitkeep
+!/models/production/
+!/models/production/soybean_unet_4class.pt
 /datasets/soja/images/**
 !/datasets/soja/images/**/
 !/datasets/soja/images/**/.gitkeep
 /datasets/soja/labels/**
 !/datasets/soja/labels/**/
 !/datasets/soja/labels/**/.gitkeep
+
+Mechanical-harvest Soybean Images Dataset/
+datasets/external/
+datasets/field_validation/

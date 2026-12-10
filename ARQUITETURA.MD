@@ -67,10 +67,29 @@ geometria e o PostGIS calcula a área em hectares usando medidas geodésicas.
 - `POST /api/v1/auth/users`: permite ao administrador criar usuários no próprio tenant.
 - `POST /api/v1/farms`: exige JWT e cadastra a propriedade no tenant do usuário.
 - `GET /api/v1/farms` e `GET /api/v1/farms/{farm_id}`: exigem JWT e filtram pelo tenant.
+- `POST /api/v1/analyses/detect`: exige JWT e executa YOLO quando pesos treinados estão configurados.
+- `POST /api/v1/analyses/segment`: exige JWT e executa inferência automática com a
+  U-Net semântica, retornando sobreposição, máscara em resolução original e
+  componentes conectados com estatísticas e visualização numerada.
+- `/`: interface móvel para captura ou seleção de imagens e envio da análise automática.
 - `/docs`: documentação interativa OpenAPI.
 
-A documentação interativa Swagger é a interface atual para testar o MVP; ainda
-não existe um frontend próprio para telas de login, câmera ou dashboard.
+O Swagger continua disponível para explorar a API. A página inicial oferece o
+scanner móvel, com captura pela câmera ou seleção de imagem, cadastro/login e
+envio à análise automática. O resultado permite alternar entre foto original,
+foto processada, máscara pixel a pixel e visualização numerada de componentes.
+A inferência agrupa as classes U-Net `grao_quebrado` e `grao_intacto`, amplia a
+probabilidade para a resolução original e calcula os componentes nessa máscara.
+Essa ampliação preserva as dimensões da resposta, mas não recupera detalhes
+perdidos ao reduzir a imagem para a entrada do modelo. Os componentes conectados
+podem conter mais de um grão. O modelo foi validado
+somente em imagens de uma plataforma experimental, não em fotos de perdas no
+campo; não há validação agronômica nem persistência das análises. Cobertura
+prevista de pelo menos 95% da imagem gera um aviso de revisão não bloqueante,
+heurística baseada no domínio azul e não uma confiança calibrada. A rota YOLO
+continua independente. As fotografias anotadas de campo ficam em
+`datasets/field_validation/`; treino, avaliação por condições e comparação de
+checkpoints permanecem fora da rota de produção.
 
 ## Configuração e execução
 
@@ -81,18 +100,23 @@ existirem propriedades sem tenant, ela interrompe o upgrade e exige uma decisão
 explícita de migração, em vez de atribuir ou expor registros arbitrariamente.
 O código Python e os documentos raiz são montados para permitir iteração sem
 reconstruir a imagem. Os dados persistem no volume nomeado do PostgreSQL.
+O container instala PyTorch CPU-only para evitar dependências CUDA; o
+treinamento com GPU deve usar um ambiente local configurado para CUDA.
 
 ## Limites atuais e próximos passos
 
-Talhões, processamento de imagens, cálculos de perdas, interface web, gestão de
-convites e testes executados contra um Docker real ainda estão no roadmap. O
-arquivo `ROADMAP.md` acompanha essas tarefas e calcula o percentual de conclusão
-a partir das caixas marcadas. O `main.py` legado ainda está na raiz, mas não é importado
-nem usado pela API; foi preservado porque contém alterações locais anteriores.
-Os protótipos auxiliares e o peso YOLO genérico foram removidos por não fazerem
-parte da aplicação e não estarem integrados.
+O cadastro espacial de propriedades e o scanner móvel estão implementados,
+mas análises ainda não são persistidas e não há histórico, relatórios ou
+cálculos agronômicos de perdas. A segmentação automática U-Net é um protótipo
+baseado em imagens de laboratório e pode falhar em fundos e condições fora
+desse domínio; não há pesos YOLO treinados para grãos perdidos no campo.
+A validação automatizada de persistência e o piloto em propriedades reais
+seguem pendentes.
+O arquivo `ROADMAP.md` acompanha essas tarefas e calcula o percentual a partir
+das caixas marcadas. O `main.py` legado permanece na raiz, mas não é usado pela
+API.
 
 `Requisitos.md` consolida necessidades preliminares do produto. Cultura inicial,
 metodologia agronômica, critérios mensuráveis e requisitos não funcionais ainda
 dependem da pesquisa e validação previstas na Fase 1; as estimativas de perdas
-e a captura de imagens não fazem parte da API atual.
+não fazem parte da API atual.

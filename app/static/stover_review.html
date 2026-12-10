@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111714">
+  <title>Revisão Stover | MOQPA</title>
+  <link rel="stylesheet" href="/static/stover_review.css">
+  <script src="/static/stover_review.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">MOQPA · PREPARAÇÃO DE DADOS</p>
+      <h1>Revisão de negativos Stover</h1>
+    </div>
+    <a class="home-link" href="/">Voltar ao scanner</a>
+  </header>
+
+  <main>
+    <section class="summary" aria-label="Progresso da revisão">
+      <p class="notice">
+        Aprove somente se não houver grão de soja identificável. O rótulo Stover exibido é a máscara original:
+        solo, vegetação e resíduo não são classes de grão.
+      </p>
+      <div class="progress-row">
+        <div class="progress-track" role="progressbar" aria-label="Progresso revisado" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0">
+          <span id="progressBar"></span>
+        </div>
+        <span id="progressText">0 de 50 revisadas</span>
+      </div>
+      <div class="counts" aria-live="polite">
+        <span class="count approved"><strong id="approvedCount">0</strong> aprovadas</span>
+        <span class="count rejected"><strong id="rejectedCount">0</strong> rejeitadas</span>
+        <span class="count pending"><strong id="pendingCount">50</strong> pendentes</span>
+      </div>
+    </section>
+
+    <p id="errorMessage" class="error-message" role="alert" hidden></p>
+
+    <section id="reviewPanel" class="review-panel" hidden>
+      <div class="item-heading">
+        <div>
+          <p class="eyebrow">CANDIDATA <span id="itemPosition">1 / 50</span></p>
+          <h2 id="candidateId">500330</h2>
+        </div>
+        <div class="source-files">
+          <span>Imagem fonte: <code id="sourceImageName"></code></span>
+          <span>Máscara fonte: <code id="sourceMaskName"></code></span>
+        </div>
+      </div>
+
+      <div class="image-grid">
+        <figure>
+          <button class="image-button" type="button" data-zoom="image" aria-label="Ampliar imagem original">
+            <img id="originalImage" alt="Imagem original Stover">
+          </button>
+          <figcaption>Imagem original · clique para ampliar</figcaption>
+        </figure>
+        <figure>
+          <button class="image-button" type="button" data-zoom="mask" aria-label="Ampliar máscara original">
+            <img id="sourceMask" alt="Máscara original Stover colorizada para visualização">
+          </button>
+          <figcaption>Máscara fonte · clique para ampliar</figcaption>
+        </figure>
+        <figure>
+          <button class="image-button" type="button" data-zoom="overlay" aria-label="Ampliar sobreposição">
+            <img id="overlayImage" alt="Sobreposição da máscara fonte sobre a imagem original">
+          </button>
+          <figcaption>Sobreposição · clique para ampliar</figcaption>
+        </figure>
+      </div>
+
+      <div class="legend" aria-label="Legenda das classes originais Stover">
+        <span><i class="swatch soil"></i>0 · solo</span>
+        <span><i class="swatch vegetation"></i>1 · vegetação</span>
+        <span><i class="swatch residue"></i>2 · resíduo</span>
+      </div>
+      <p id="savedStatus" class="saved-status" role="status" aria-live="polite"></p>
+
+      <div class="decision-controls">
+        <button id="previousButton" class="secondary-button" type="button">← Anterior</button>
+        <div class="decision-buttons" role="group" aria-label="Decisão para esta imagem">
+          <button id="approveButton" class="decision-button approve" type="button">Aprovada</button>
+          <button id="rejectButton" class="decision-button reject" type="button">Rejeitada</button>
+          <button id="pendingButton" class="decision-button pending" type="button">Pendente</button>
+        </div>
+        <button id="nextButton" class="secondary-button" type="button">Próxima →</button>
+      </div>
+      <p class="keyboard-hint">Atalhos: ← / → navegar · A aprovar · R rejeitar · P deixar pendente</p>
+    </section>
+  </main>
+
+  <dialog id="zoomDialog" class="zoom-dialog">
+    <div class="zoom-toolbar">
+      <span id="zoomTitle">Imagem</span>
+      <div>
+        <button id="zoomOutButton" type="button" aria-label="Reduzir zoom">−</button>
+        <button id="zoomResetButton" type="button">100%</button>
+        <button id="zoomInButton" type="button" aria-label="Aumentar zoom">+</button>
+        <button id="closeZoomButton" type="button" aria-label="Fechar ampliação">Fechar</button>
+      </div>
+    </div>
+    <div class="zoom-viewport">
+      <img id="zoomImage" alt="">
+    </div>
+  </dialog>
+</body>
+</html>

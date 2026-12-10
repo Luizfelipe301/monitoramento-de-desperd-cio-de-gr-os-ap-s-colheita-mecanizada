@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR" data-api-prefix="__API_PREFIX__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f0c">
+  <title>Scanner agrícola | MOQPA</title>
+  <link rel="stylesheet" href="/static/scanner.css">
+  <script src="/static/scanner.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="MOQPA, início">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 21c-4.5-2.7-7-6.1-7-10.2V5l7-2 7 2v5.8C19 14.9 16.5 18.3 12 21Z"/><path d="M8.5 12.2 11 14.5l4.8-5"/></svg>
+        </span>
+        <span class="brand-name">MOQPA<span>CAMPO</span></span>
+      </a>
+      <button id="accountButton" class="account-button" type="button" aria-label="Entrar ou sair da conta">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.4 3.2-5.2 7-5.2s6.3 1.8 7 5.2"/></svg>
+        <span id="accountLabel">Entrar</span>
+      </button>
+    </header>
+
+    <section class="metrics" aria-label="Resumo desta sessão">
+      <div class="metric">
+        <span class="metric-label">CULTURA</span>
+        <span class="metric-value" id="cultureValue">Não definida</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">ÁREA</span>
+        <span class="metric-value">Não informada</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">ANÁLISES</span>
+        <span class="metric-value" id="analysisValue">0</span>
+      </div>
+    </section>
+
+    <main class="scanner">
+      <div class="field-texture" aria-hidden="true"></div>
+      <div class="camera-status">
+        <span id="cameraIndicator" class="status-dot" aria-hidden="true"></span>
+        <span id="cameraStatus" role="status" aria-live="polite">Iniciando câmera…</span>
+      </div>
+
+      <div class="viewfinder" id="viewfinder">
+        <video id="cameraVideo" autoplay muted playsinline aria-label="Visualização da câmera"></video>
+        <img id="capturedImage" alt="Imagem capturada para revisão" hidden>
+        <img id="classificationOverlay" class="classification-overlay" alt="" hidden>
+        <img id="segmentationMask" class="segmentation-mask" alt="Máscara: verde identifica pixels classificados como provável grão" hidden>
+        <img id="componentVisualization" class="component-visualization" alt="Contornos e identificadores dos componentes encontrados" hidden>
+        <div class="scan-frame" id="scanFrame" aria-hidden="true">
+          <span class="scan-corner corner-tl"></span>
+          <span class="scan-corner corner-tr"></span>
+          <span class="scan-corner corner-bl"></span>
+          <span class="scan-corner corner-br"></span>
+          <span class="scanning-line"></span>
+        </div>
+        <div id="cameraMessage" class="camera-message" hidden></div>
+      </div>
+
+      <p class="instruction" id="instruction">Aponte a câmera para a área que deseja registrar</p>
+      <p class="disclaimer">A análise é automática e experimental; resultados em condições reais de campo ainda precisam de validação.</p>
+
+      <div class="controls" id="liveControls">
+        <button id="captureButton" class="shutter" type="button" aria-label="Capturar amostra" disabled>
+          <span class="shutter-inner"></span>
+        </button>
+        <span class="control-label">Capturar amostra</span>
+        <label class="upload-link" for="imagePicker">ou escolher uma imagem</label>
+        <input id="imagePicker" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+      </div>
+
+      <div class="controls review-controls" id="reviewControls" hidden>
+        <button id="retakeButton" class="secondary-button" type="button">Trocar imagem</button>
+        <button id="analyzeButton" class="primary-button" type="button">Analisar imagem</button>
+      </div>
+
+      <section id="resultPanel" class="result-panel" aria-live="polite" hidden>
+        <div class="segmentation-views" role="group" aria-label="Visualização do resultado">
+          <button class="view-toggle-button" type="button" data-result-view="original" aria-pressed="false">Original</button>
+          <button class="view-toggle-button is-active" type="button" data-result-view="processed" aria-pressed="true">Processada</button>
+          <button class="view-toggle-button" type="button" data-result-view="mask" aria-pressed="false">Máscara</button>
+          <button class="view-toggle-button" type="button" data-result-view="components" aria-pressed="false">Componentes</button>
+        </div>
+        <div class="result-heading">
+          <span class="result-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg>
+          </span>
+          <div>
+            <h1 id="resultTitle">Resultado da detecção</h1>
+            <p id="resultSummary"></p>
+          </div>
+        </div>
+        <div class="classification-legend" id="classificationLegend" aria-label="Legenda da classificação" hidden>
+          <span><i class="legend-swatch legend-grain"></i>Provável grão</span>
+          <span><i class="legend-swatch legend-background" id="backgroundSwatch"></i><span id="backgroundLegendText">Provável fundo</span></span>
+        </div>
+        <p id="componentCount" class="component-count">Componentes encontrados: <strong id="componentCountValue">0</strong></p>
+        <p id="componentLegend" class="component-legend" hidden>Contornos e IDs mostram componentes conectados; grãos encostados podem aparecer como um só componente.</p>
+        <p id="reviewNotice" class="review-notice" role="alert" hidden></p>
+        <dl id="technicalReport" class="technical-report" hidden>
+          <dt>Pixels medidos</dt>
+          <dd id="measuredReport"></dd>
+          <dt>Indicadores calculados</dt>
+          <dd id="calculatedReport"></dd>
+          <dt>Distribuição espacial</dt>
+          <dd id="spatialReport"></dd>
+          <dt>Qualidade da imagem</dt>
+          <dd id="qualityReport"></dd>
+          <dt>Confiabilidade</dt>
+          <dd id="reliabilityReport"></dd>
+          <dt>Valores indisponíveis</dt>
+          <dd id="unavailableReport"></dd>
+        </dl>
+        <p class="result-note">A segmentação é automática, mas ainda não foi validada agronomicamente em fotos de campo. Componentes não equivalem necessariamente a grãos individuais.</p>
+        <button id="newSampleButton" class="secondary-button" type="button">Analisar outra imagem</button>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="authDialog" class="auth-dialog" aria-labelledby="authTitle">
+    <form id="authForm" class="auth-form">
+      <button id="closeAuthButton" class="dialog-close" type="button" aria-label="Fechar">×</button>
+      <span class="dialog-eyebrow">MOQPA CAMPO</span>
+      <h2 id="authTitle">Acesse sua organização</h2>
+      <p class="dialog-description">A autenticação é necessária para enviar a imagem à análise automática.</p>
+      <label id="tenantNameField" hidden>
+        Nome da organização
+        <input id="tenantNameInput" name="tenant_name" autocomplete="organization" minlength="2">
+      </label>
+      <label>
+        Identificador da organização
+        <input id="tenantSlugInput" name="tenant_slug" autocomplete="organization" minlength="3" maxlength="80" required>
+      </label>
+      <label id="fullNameField" hidden>
+        Seu nome
+        <input id="fullNameInput" name="full_name" autocomplete="name" minlength="2">
+      </label>
+      <label>
+        E-mail
+        <input id="emailInput" name="email" type="email" autocomplete="email" required>
+      </label>
+      <label>
+        Senha
+        <input id="passwordInput" name="password" type="password" autocomplete="current-password" minlength="1" maxlength="128" required>
+      </label>
+      <p id="authError" class="form-error" role="alert" hidden></p>
+      <button id="authSubmitButton" class="primary-button auth-submit" type="submit">Entrar</button>
+      <button id="authModeButton" class="text-button" type="button">Criar nova organização</button>
+    </form>
+  </dialog>
+</body>
+</html>

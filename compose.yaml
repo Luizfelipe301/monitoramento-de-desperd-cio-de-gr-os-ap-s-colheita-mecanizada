@@ -36,6 +36,7 @@ services: # Define the complete local application stack.
       ROADMAP_FILE: ${ROADMAP_FILE:-ROADMAP.md} # Selects the root roadmap document.
       YOLO_MODEL_PATH: ${YOLO_MODEL_PATH:-models/detector-graos.pt} # Selects externally supplied trained weights.
       YOLO_CONFIDENCE: ${YOLO_CONFIDENCE:-0.25} # Sets the minimum confidence for returned detections.
+      SOYBEAN_SEGMENTATION_MODEL_PATH: ${SOYBEAN_SEGMENTATION_MODEL_PATH:-models/production/soybean_unet_4class.pt}
     ports: # Publishes the web API on the local machine.
       - "127.0.0.1:${API_PORT:-8000}:8000" # Keeps the development API bound to localhost.
     volumes: # Mounts code and live documents for convenient development.

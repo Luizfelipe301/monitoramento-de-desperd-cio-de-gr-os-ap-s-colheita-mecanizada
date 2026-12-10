@@ -13,12 +13,13 @@ from app.core.config import JWT_SECRET_KEY  # Valida assinatura usando a configu
 from app.core import dependencies  # Substitui a consulta real do token nos testes integrados.
 from app.core.security import hash_password, verify_password  # Confirma armazenamento e autenticação usando senhas protegidas.
 from app.main import app  # Importa as rotas públicas e privadas montadas.
-from app.models import Tenant, TenantUser  # Constrói entidades locais sem depender de PostGIS.
+from app.models import Farm, Tenant, TenantUser  # Constrói entidades locais sem depender de PostGIS.
 from app.repositories.farm_repository import _build_farm_statement  # Verifica o filtro central de isolamento tenant.
 from app.database.session import get_session  # Substitui somente a abertura de sessão nos testes HTTP.
 from app.schemas.auth import LoginRequest, TenantRegistration  # Valida os contratos usados pelo cadastro e login.
 from app.services import tenant_auth_service  # Substitui somente a persistência para testar a regra de cadastro.
 from app.repositories import farm_repository, tenant_user_repository  # Substitui persistência em testes de rotas integradas.
+from app.services.farm_service import _to_response  # Valida o contrato serializado da propriedade.
 
 
 def test_tenant_registration_creates_owner_and_scoped_token(monkeypatch) -> None:  # Garante que o tenant e token nascem com a mesma identidade.
@@ -70,6 +71,15 @@ def test_farm_queries_always_include_authenticated_tenant() -> None:  # Detecta 
     assert "farms.id" in str(compiled)  # Confirma que a busca individual também filtra o ID solicitado.
     assert tenant_id in compiled.params.values()  # Confirma que a consulta usa exatamente o UUID autenticado.
     assert 57 in compiled.params.values()  # Confirma que a consulta usa o ID solicitado sem substituir o tenant.
+
+
+def test_farm_response_includes_tenant_and_creator_ids() -> None:  # Garante que respostas persistidas respeitem o schema tenant-aware.
+    tenant_id = uuid4()  # Identifica a organização proprietária da propriedade.
+    user_id = uuid4()  # Identifica o membro autenticado que criou a propriedade.
+    farm = Farm(id=57, tenant_id=tenant_id, created_by_user_id=user_id, name="Talhão 01", owner_name="Pessoa Responsável", created_at=datetime.now(timezone.utc))  # Prepara a entidade sem conexão com o banco.
+    response = _to_response((farm, '{"type":"MultiPolygon","coordinates":[]}', 1.25))  # Converte a linha como faz a API depois da consulta PostGIS.
+    assert response.tenant_id == tenant_id  # Confirma que a resposta identifica a organização correta.
+    assert response.created_by_user_id == user_id  # Confirma que a resposta identifica o autor correto.
 
 
 def test_farm_routes_require_a_valid_bearer_token() -> None:  # Garante que clientes anônimos não consultam dados de propriedades.

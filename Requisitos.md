@@ -27,7 +27,7 @@ necessidades é uma atividade pendente de pesquisa.
 | RF-02 | Permitir autenticação de usuários cadastrados. | Levantado; fluxo de acesso pendente de validação |
 | RF-03 | Permitir informar a área usada na análise em uma unidade de superfície aceita pelo sistema. As notas mencionam hectares, alqueires e metros quadrados. | Levantado; unidade padrão, conversões e tipos de alqueire pendentes de validação |
 | RF-04 | Permitir informar o preço de referência da saca para estimar o valor financeiro da perda. | Candidato; cultura, massa da saca, moeda e momento de aplicação do preço pendentes de validação |
-| RF-05 | Permitir capturar e revisar uma imagem da área analisada, com opção de descartar e capturar novamente. | Levantado; dispositivo, qualidade mínima e condições de captura pendentes de validação |
+| RF-05 | Permitir capturar e revisar uma imagem da área analisada, com opção de descartar e capturar novamente. | Protótipo web móvel implementado; dispositivos, qualidade mínima e condições de captura pendentes de validação |
 | RF-06 | Apresentar uma estimativa de grãos perdidos a partir da imagem e da área amostrada. | Objetivo do produto; método, unidade e critérios de aceitação pendentes de validação |
 | RF-07 | Apresentar a perda estimada em sacas e, se validado, em peso e valor financeiro. | Candidato; fórmulas, fatores de conversão e limites de confiança pendentes de validação |
 | RF-08 | Permitir registrar amostras de diferentes pontos e calcular um resultado agregado, caso a metodologia de campo confirme essa abordagem. | Candidato; quantidade, distribuição e regra de agregação pendentes de validação |
@@ -73,9 +73,13 @@ decisões já aprovadas:
 Este documento descreve necessidades preliminares do produto, não uma lista de
 funcionalidades já disponíveis. A API atual implementa cadastro e autenticação
 multi-tenant, cadastro de propriedades com área calculada a partir de limites
-espaciais e um endpoint autenticado de detecção YOLO com pesos configuráveis.
-O repositório não inclui pesos treinados para grãos; sem configurá-los, a rota
-de detecção informa que o serviço está indisponível. As detecções retornadas
-são resultados brutos do modelo, não estimativas agronômicas validadas.
-Persistência e histórico de análises, estimativas de perdas e interface móvel
-ainda não estão implementados.
+espaciais, um endpoint autenticado de detecção YOLO com pesos configuráveis e
+um endpoint autenticado de segmentação automática com U-Net. A interface web
+móvel inicia a câmera no navegador, permite capturar ou selecionar uma imagem
+e enviá-la sem marcações manuais. O checkpoint semântico de quatro classes
+agrupa grão quebrado e intacto no resultado binário. A validação disponível
+usa famílias de imagens de uma plataforma experimental; não há fotos anotadas
+de campo nem estimativas agronômicas validadas. Sem configurar pesos YOLO, a
+rota correspondente informa que o serviço está indisponível.
+Persistência e histórico de análises e estimativas de perdas ainda não estão
+implementados.

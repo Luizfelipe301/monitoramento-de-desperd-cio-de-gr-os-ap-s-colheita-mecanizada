@@ -12,10 +12,20 @@ WORKDIR /app
 COPY requirements.txt /app/requirements.txt
 
 # Installs the declared application dependencies without pip's download cache.
-RUN python -m pip install --no-cache-dir -r /app/requirements.txt
+RUN python -m pip install --no-cache-dir --retries 5 --timeout 120 \
+    --extra-index-url https://download.pytorch.org/whl/cpu \
+    "torch==2.15.0+cpu" "torchvision==0.29.2+cpu"
+
+RUN python -m pip install --no-cache-dir --retries 5 --timeout 120 -r /app/requirements.txt
+
+# Provides the system libraries required by OpenCV in the slim Python image.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libxcb1 \
+    && rm -rf /var/lib/apt/lists/*
 
 # Copies the MVC application package into the image.
 COPY app /app/app
+COPY models/production/soybean_unet_4class.pt /app/models/production/soybean_unet_4class.pt
 
 # Includes the root documents so the image works even without development mounts.
 COPY Requisitos.md ROADMAP.md /app/

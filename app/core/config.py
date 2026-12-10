@@ -33,6 +33,10 @@ JWT_ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("JWT_ACCESS_TOKEN_EXPIRE_MINUTES
 APP_ENV = os.getenv("APP_ENV", "development")  # Distingue a configuração local da configuração de produção.
 YOLO_MODEL_PATH = os.getenv("YOLO_MODEL_PATH", "").strip()  # Mantém pesos treinados fora do código e configuráveis por ambiente.
 YOLO_CONFIDENCE = float(os.getenv("YOLO_CONFIDENCE", "0.25"))  # Define o limiar mínimo de confiança para exibir detecções.
+SOYBEAN_SEGMENTATION_MODEL_PATH = os.getenv(
+    "SOYBEAN_SEGMENTATION_MODEL_PATH",
+    "models/production/soybean_unet_4class.pt",
+).strip()
 if not 0 <= YOLO_CONFIDENCE <= 1:  # Evita iniciar com um limiar fora do intervalo aceito pelo YOLO.
     raise ValueError("YOLO_CONFIDENCE deve estar entre 0 e 1.")  # Falha explicitamente diante de configuração inválida.
 if APP_ENV == "production" and JWT_SECRET_KEY.startswith("development-only"):  # Impede iniciar produção com a chave de exemplo.

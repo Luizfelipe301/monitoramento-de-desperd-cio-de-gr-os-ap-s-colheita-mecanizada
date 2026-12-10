@@ -7,6 +7,8 @@ __pycache__
 .idea
 .vscode
 *.pt
+!models/production/
+!models/production/soybean_unet_4class.pt
 *.csv
 design thinking.txt
 Escopo.md

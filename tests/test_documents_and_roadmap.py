@@ -42,3 +42,18 @@ def test_system_routes_serve_live_documents_and_health() -> None:  # Garante que
     assert health_response.status_code == 200  # Confirma que a rota de saúde responde com sucesso.
     assert requirements_response.json()["source"] == "Requisitos.md"  # Confirma a fonte dinâmica dos requisitos.
     assert roadmap_response.json()["total_tasks"] > 0  # Confirma que o roadmap contém tarefas rastreáveis.
+
+
+def test_scanner_page_and_assets_are_served() -> None:
+    client = TestClient(app)
+
+    page_response = client.get("/")
+    script_response = client.get("/static/scanner.js")
+    style_response = client.get("/static/scanner.css")
+
+    assert page_response.status_code == 200
+    assert 'data-api-prefix="/api/v1"' in page_response.text
+    assert "Aponte a câmera" in page_response.text
+    assert script_response.status_code == 200
+    assert "getUserMedia" in script_response.text
+    assert style_response.status_code == 200

@@ -16,6 +16,8 @@ def _to_response(row: tuple[Any, str, float]) -> FarmRead:  # Converte uma linha
     farm, boundary_geojson, area_hectares = row  # Separa entidade e valores calculados pelo PostGIS.
     return FarmRead(  # Valida e constrói a resposta antes de enviá-la ao usuário.
         id=farm.id,  # Inclui o identificador atribuído pelo banco.
+        tenant_id=farm.tenant_id,  # Inclui a organização proprietária da propriedade.
+        created_by_user_id=farm.created_by_user_id,  # Inclui o membro autenticado que criou o cadastro.
         name=farm.name,  # Inclui o nome armazenado.
         owner_name=farm.owner_name,  # Inclui o responsável informado.
         boundary=json.loads(boundary_geojson),  # Converte o GeoJSON textual para um objeto JSON.

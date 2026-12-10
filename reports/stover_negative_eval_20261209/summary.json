@@ -1,0 +1,188 @@
+{
+  "created_at_utc": "2026-12-10T00:33:50.352199+00:00",
+  "evaluation": "Inference-only false-positive evaluation on manually approved soil-only Stover negatives",
+  "approved_images": 50,
+  "approval_status_count": 50,
+  "reference_masks": "All-zero background masks for the 50 approved Stover images; all 50 verified pixel-wise.",
+  "checkpoint": "models/production/soybean_unet_4class.pt",
+  "checkpoint_sha256": "19253997e0daa69c5f560e7548ca2296ee49dee3604429338e72273e43f6543c",
+  "model_name": "SmallSoybeanUNet; full production automatic_segmentation_service.segment_automatically path",
+  "device": "cpu",
+  "model_input_size": 320,
+  "production_grain_probability_threshold": 0.5,
+  "production_rule": "sum(softmax(grain class logits)) >= 0.5; unchanged",
+  "subtype_attribution_rule": "Within production-positive pixels only, assign broken/intact by the higher restored softmax score among the two grain classes; this partitions the production binary mask.",
+  "total_pixels_evaluated": 52428800,
+  "false_positive_grain_pixels_total": 35176605,
+  "false_positive_broken_pixels_total": 19519456,
+  "false_positive_intact_pixels_total": 15657149,
+  "false_positive_pixel_percent_of_all_pixels": 67.09404945373535,
+  "images_with_any_false_positive": 50,
+  "images_with_any_false_positive_percent": 100.0,
+  "per_image_false_positive_pixels": {
+    "mean": 703532.1,
+    "median": 701781.0,
+    "p95_nearest_rank": 916066,
+    "max": 1002391,
+    "min_positive": 108731,
+    "mean_among_positive_images": 703532.1
+  },
+  "shadow_diagnostic": {
+    "mean_shadow_pixel_ratio_positive_images": 0.10079017639160157,
+    "mean_shadow_pixel_ratio_zero_fp_images": null,
+    "mean_shadow_pixel_ratio_top_10_fp_images": 0.047972679138183594,
+    "mean_shadow_pixel_ratio_bottom_10_fp_images": 0.11955394744873046,
+    "pearson_correlation_image_shadow_ratio_vs_fp_pixel_ratio": -0.19114942599655507,
+    "note": "Image-level association only; visual inspection is required to identify the visual cause of each false-positive region."
+  },
+  "qualitative_visual_review": {
+    "dominant_associations": [
+      "Dry, cracked soil crust and polygonal fissure patterns.",
+      "Fine, granular or gravelly soil texture, including small stones."
+    ],
+    "shadow_assessment": "Shadows are not the dominant explanation: the top ten false-positive images have a lower mean shadow-pixel ratio than the bottom ten, and the image-level correlation is weak and negative. Some strong shadows are mostly excluded while adjacent soil is marked as grain.",
+    "basis": "Manual inspection of the ranked original/prediction/overlay sheets."
+  },
+  "highest_false_positive_cases": [
+    {
+      "image_id": "500411",
+      "predicted_broken_pixels": 803476,
+      "predicted_intact_pixels": 198915,
+      "false_positive_grain_pixels": 1002391,
+      "false_positive_pixel_percent": 95.595455,
+      "positive_components": 10,
+      "shadow_pixel_ratio": 0.0005941390991210938
+    },
+    {
+      "image_id": "500341",
+      "predicted_broken_pixels": 581715,
+      "predicted_intact_pixels": 351134,
+      "false_positive_grain_pixels": 932849,
+      "false_positive_pixel_percent": 88.963413,
+      "positive_components": 13,
+      "shadow_pixel_ratio": 0.044544219970703125
+    },
+    {
+      "image_id": "500361",
+      "predicted_broken_pixels": 659542,
+      "predicted_intact_pixels": 256524,
+      "false_positive_grain_pixels": 916066,
+      "false_positive_pixel_percent": 87.362862,
+      "positive_components": 26,
+      "shadow_pixel_ratio": 0.06378650665283203
+    },
+    {
+      "image_id": "500331",
+      "predicted_broken_pixels": 651954,
+      "predicted_intact_pixels": 260175,
+      "false_positive_grain_pixels": 912129,
+      "false_positive_pixel_percent": 86.9874,
+      "positive_components": 26,
+      "shadow_pixel_ratio": 0.060713768005371094
+    },
+    {
+      "image_id": "500360",
+      "predicted_broken_pixels": 596751,
+      "predicted_intact_pixels": 312711,
+      "false_positive_grain_pixels": 909462,
+      "false_positive_pixel_percent": 86.733055,
+      "positive_components": 23,
+      "shadow_pixel_ratio": 0.06506729125976562
+    },
+    {
+      "image_id": "500371",
+      "predicted_broken_pixels": 635824,
+      "predicted_intact_pixels": 264139,
+      "false_positive_grain_pixels": 899963,
+      "false_positive_pixel_percent": 85.82716,
+      "positive_components": 27,
+      "shadow_pixel_ratio": 0.07313728332519531
+    },
+    {
+      "image_id": "500330",
+      "predicted_broken_pixels": 519831,
+      "predicted_intact_pixels": 373991,
+      "false_positive_grain_pixels": 893822,
+      "false_positive_pixel_percent": 85.241508,
+      "positive_components": 33,
+      "shadow_pixel_ratio": 0.06224822998046875
+    },
+    {
+      "image_id": "500370",
+      "predicted_broken_pixels": 625571,
+      "predicted_intact_pixels": 266747,
+      "false_positive_grain_pixels": 892318,
+      "false_positive_pixel_percent": 85.098076,
+      "positive_components": 35,
+      "shadow_pixel_ratio": 0.07927799224853516
+    },
+    {
+      "image_id": "503228",
+      "predicted_broken_pixels": 695163,
+      "predicted_intact_pixels": 192653,
+      "false_positive_grain_pixels": 887816,
+      "false_positive_pixel_percent": 84.668732,
+      "positive_components": 64,
+      "shadow_pixel_ratio": 0.024171829223632812
+    },
+    {
+      "image_id": "501253",
+      "predicted_broken_pixels": 136925,
+      "predicted_intact_pixels": 733402,
+      "false_positive_grain_pixels": 870327,
+      "false_positive_pixel_percent": 83.000851,
+      "positive_components": 100,
+      "shadow_pixel_ratio": 0.0061855316162109375
+    }
+  ],
+  "integrity_before_inference": {
+    "checkpoint_sha256": "19253997e0daa69c5f560e7548ca2296ee49dee3604429338e72273e43f6543c",
+    "original_800_images": {
+      "file_count": 800,
+      "sha256": "90a091c427772aa6faa264dfc09f14e5207165890e47c9dd1ed9ba80b3df9619"
+    },
+    "original_800_masks": {
+      "file_count": 800,
+      "sha256": "15b17dffe0870cd7fbe8e95bbf06f57bee5b55f383cb4cbdce5ccbb679048d5e"
+    },
+    "stover_50_images": {
+      "file_count": 50,
+      "sha256": "771ccb737059c69c11d714b2921da273ddbab6b3083de8dbb4e82c9b8d9ef2b4"
+    },
+    "stover_50_masks": {
+      "file_count": 50,
+      "sha256": "a33a9906b25b6154a1add2d23994ce7a630ff5a4ec9f2ec21945842f45f29d12"
+    }
+  },
+  "notes": [
+    "No training, threshold adjustment, checkpoint write, original image write, or reference mask write was performed.",
+    "All reported false-positive pixels are production-positive pixels because each reference mask is soil/background only.",
+    "Subtype counts partition the production binary positives using relative broken/intact class probabilities; the deployed pipeline emits a grouped grain mask."
+  ],
+  "integrity_checks": {
+    "checkpoint_unchanged": true,
+    "original_800_images_unchanged": true,
+    "original_800_masks_unchanged": true,
+    "approved_stover_50_images_unchanged": true,
+    "approved_stover_50_masks_unchanged": true,
+    "sha256_after": {
+      "checkpoint": "19253997e0daa69c5f560e7548ca2296ee49dee3604429338e72273e43f6543c",
+      "original_800_images": {
+        "file_count": 800,
+        "sha256": "90a091c427772aa6faa264dfc09f14e5207165890e47c9dd1ed9ba80b3df9619"
+      },
+      "original_800_masks": {
+        "file_count": 800,
+        "sha256": "15b17dffe0870cd7fbe8e95bbf06f57bee5b55f383cb4cbdce5ccbb679048d5e"
+      },
+      "stover_50_images": {
+        "file_count": 50,
+        "sha256": "771ccb737059c69c11d714b2921da273ddbab6b3083de8dbb4e82c9b8d9ef2b4"
+      },
+      "stover_50_masks": {
+        "file_count": 50,
+        "sha256": "a33a9906b25b6154a1add2d23994ce7a630ff5a4ec9f2ec21945842f45f29d12"
+      }
+    }
+  }
+}
